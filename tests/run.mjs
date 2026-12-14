@@ -825,6 +825,8 @@ test("the Currently Playing toggle collapses the list and remembers it per clien
   assert.equal(saved.scope, "client", "each client keeps its own choice");
   assert.equal(saved.config, false, "not listed on Configure Settings");
 
+  const isCollapsed = () => game.settings.get(MODULE_ID, "playingCollapsed");
+
   // Nothing playing: no bar, nothing folded
   dir._replaceHTML();
   assert.equal(part.querySelector(".vpr-playing-toggle"), null);
@@ -859,6 +861,18 @@ test("the Currently Playing toggle collapses the list and remembers it per clien
   assert.equal(head.children[0].classList.has("vpr-playing-arrow"), true, "arrow leads the title row");
   assert.match(head.querySelector(".vpr-playing-count").textContent, /\(3\)/);
   assert.equal(head.attrs["aria-expanded"], "false");
+
+  // Keyboard: Enter and Space on the title toggle it too, other keys don't, and re-rendering adds no second handler
+  dir._replaceHTML();
+  assert.equal(head.listeners.keydown.length, 1);
+  head.dispatch("keydown", {key: "a"});
+  assert.equal(isCollapsed(), true);
+  head.dispatch("keydown", {key: "Enter"});
+  await Promise.resolve();
+  assert.equal(isCollapsed(), false);
+  head.dispatch("keydown", {key: " "});
+  await Promise.resolve();
+  assert.equal(isCollapsed(), true);
 
   // Click again: open
   await CONFIG.ui.playlists.DEFAULT_OPTIONS.actions.togglePlaying.call(dir);

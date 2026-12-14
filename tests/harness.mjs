@@ -453,7 +453,7 @@ export class El {
   }
   getAttribute(k) { return this.attrs[k]; }
   addEventListener(type, fn) { (this.listeners[type] ??= []).push(fn); }
-  dispatch(type) { for ( const fn of this.listeners[type] ?? [] ) fn({target: this}); }
+  dispatch(type, extra={}) { for ( const fn of this.listeners[type] ?? [] ) fn({target: this, preventDefault() {}, ...extra}); }
   *walk() { for ( const c of this.children ) { yield c; yield* c.walk(); } }
   matches(sel) {
     // Supports ".a", ".a[data-x]", "[name=\"x\"]", "[data-action=\"x\"]"

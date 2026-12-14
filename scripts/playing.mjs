@@ -53,6 +53,15 @@ function decorateHeader(element, part, collapsed, count) {
   head.setAttribute("role", "button");
   head.setAttribute("tabindex", "0");
   head.setAttribute("aria-expanded", String(!collapsed));
+  // A header isn't natively a button, so give it the keys a button answers to.
+  if ( !("vprKeys" in head.dataset) ) {
+    head.dataset.vprKeys = "";
+    head.addEventListener("keydown", event => {
+      if ( (event.target !== head) || ![" ", "Enter"].includes(event.key) ) return;
+      event.preventDefault();
+      onTogglePlaying.call({element});
+    });
+  }
   for ( let el = head; el && (el !== part); el = el.parentElement ?? el.parent ) el.classList.add("vpr-keep");
   let arrow = head.querySelector(".vpr-playing-arrow");
   if ( !arrow ) {
