@@ -863,7 +863,8 @@ test("the Currently Playing toggle collapses the list and remembers it per clien
   // Click again: open
   await CONFIG.ui.playlists.DEFAULT_OPTIONS.actions.togglePlaying.call(dir);
   assert.equal(part.classList.has("vpr-playing-collapsed"), false);
-  assert.equal(bar.attrs["aria-expanded"], "true");
+  dir._replaceHTML();
+  assert.equal(head.attrs["aria-expanded"], "true");
 });
 
 /* ---------------------------------------- */
