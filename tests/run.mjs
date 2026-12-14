@@ -847,6 +847,19 @@ test("the Currently Playing toggle collapses the list and remembers it per clien
   assert.equal(part.classList.has("vpr-playing-collapsed"), true);
   assert.match(bar.innerHTML, /\(3\)/);
 
+  // With core's title row (a header holding the pin button), it becomes the toggle and the pin is hidden by CSS
+  const pin = new El("button", {attrs: {"data-action": "pinCurrentlyPlaying"}, dataset: {action: "pinCurrentlyPlaying"}});
+  const head = new El("header", {children: [new El("h3"), pin]});
+  part.children.shift();      // drop the fallback bar
+  part.prepend(head);
+  dir._replaceHTML();
+  assert.equal(part.querySelector(".vpr-playing-toggle"), null, "no fallback bar when the title row is found");
+  assert.equal(head.dataset.action, "togglePlaying");
+  assert.ok(head.classList.has("vpr-keep") && head.classList.has("vpr-playing-head"));
+  assert.equal(head.children[0].classList.has("vpr-playing-arrow"), true, "arrow leads the title row");
+  assert.match(head.querySelector(".vpr-playing-count").textContent, /\(3\)/);
+  assert.equal(head.attrs["aria-expanded"], "false");
+
   // Click again: open
   await CONFIG.ui.playlists.DEFAULT_OPTIONS.actions.togglePlaying.call(dir);
   assert.equal(part.classList.has("vpr-playing-collapsed"), false);

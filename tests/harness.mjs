@@ -457,6 +457,7 @@ export class El {
   *walk() { for ( const c of this.children ) { yield c; yield* c.walk(); } }
   matches(sel) {
     // Supports ".a", ".a[data-x]", "[name=\"x\"]", "[data-action=\"x\"]"
+    if ( /^[a-z]+$/.test(sel) ) return this.tagName === sel.toUpperCase();
     const m = sel.match(/^(\.[\w-]+)?(\[([\w-]+)(="([^"]*)")?\])?$/);
     if ( !m ) throw new Error(`Unsupported selector ${sel}`);
     if ( m[1] && !this.classList.has(m[1].slice(1)) ) return false;

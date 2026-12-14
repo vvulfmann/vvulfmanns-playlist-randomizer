@@ -27,8 +27,8 @@ A randomized sound plays, waits a bit, then plays again. It keeps going until yo
 | Sometimes | 30 to 60 seconds |
 | Seldom | 1 to 2 minutes |
 
-The **Currently Playing** list in the sidebar has a bar above it. Click it to fold the list away when it's
-taking up too much room, and again to bring it back. Each player's choice is remembered.
+Click the arrow beside **Currently Playing** in the sidebar to fold the list away when it's taking up too much
+room, and again to bring it back. Each player's choice is remembered. (This replaces core's pin button.)
 
 A few things to know:
 

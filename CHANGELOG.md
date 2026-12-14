@@ -8,9 +8,13 @@ package listing) come from its section here.
 ### Added
 
 - **Fold away the Currently Playing list.** With a long playlist of background sounds, the Currently Playing list
-  could grow tall enough to push the playlists and their controls off screen. It now has a bar you can click to
-  collapse or expand it, showing how many sounds are playing. Each player's choice is remembered on their own
-  computer, across reloads.
+  could grow tall enough to push the playlists and their controls off screen. Its title now has an arrow on the
+  left, like the volume controls, that collapses or expands the list, and the title shows how many sounds are
+  playing. Each player's choice is remembered on their own computer, across reloads.
+
+### Removed
+
+- The pin button on Currently Playing, which only moved the list above or below the playlists.
 
 ## 0.2.4
 
