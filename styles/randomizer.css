@@ -14,3 +14,32 @@
   width: auto;
   flex-wrap: nowrap;
 }
+
+/* Folding Currently Playing (see playing.mjs): the title row is the toggle, arrow on the left like the volume controls. */
+.vpr-playing-head {
+  cursor: pointer;
+}
+
+.vpr-playing-head .vpr-playing-arrow {
+  margin-right: 0.4em;
+}
+
+.vpr-playing-head [data-action="pinCurrentlyPlaying"] {
+  display: none;
+}
+
+.vpr-playing-collapsed .vpr-keep ~ * {
+  display: none !important;
+}
+
+/* Fallback bar, used only if the title row can't be found. */
+.vpr-playing-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  width: 100%;
+  margin: 0;
+  padding: 2px 6px;
+  text-align: left;
+  line-height: 1.6;
+}

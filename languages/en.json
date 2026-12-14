@@ -1,5 +1,10 @@
 {
   "VPR": {
+    "Playing": {
+      "Title": "Currently Playing",
+      "Collapse": "Hide the playing list",
+      "Expand": "Show the playing list"
+    },
     "Playback": {
       "Label": "Playback",
       "once": "Once",

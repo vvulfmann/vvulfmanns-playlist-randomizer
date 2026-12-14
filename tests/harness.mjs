@@ -429,6 +429,8 @@ export class El {
   get name() { return this.attrs.name; }
   get textContent() { return this.text ?? ""; }
   set textContent(value) { this.text = String(value); }
+  prepend(e) { e.parent = this; this.children.unshift(e); }
+  remove() { const i = this.parent?.children.indexOf(this) ?? -1; if ( i >= 0 ) this.parent.children.splice(i, 1); this.parent = null; }
   append(...els) {
     for ( const e of els ) {
       if ( typeof e === "string" ) { this.text = (this.text ?? "") + e; continue; }
@@ -451,10 +453,11 @@ export class El {
   }
   getAttribute(k) { return this.attrs[k]; }
   addEventListener(type, fn) { (this.listeners[type] ??= []).push(fn); }
-  dispatch(type) { for ( const fn of this.listeners[type] ?? [] ) fn({target: this}); }
+  dispatch(type, extra={}) { for ( const fn of this.listeners[type] ?? [] ) fn({target: this, preventDefault() {}, ...extra}); }
   *walk() { for ( const c of this.children ) { yield c; yield* c.walk(); } }
   matches(sel) {
     // Supports ".a", ".a[data-x]", "[name=\"x\"]", "[data-action=\"x\"]"
+    if ( /^[a-z]+$/.test(sel) ) return this.tagName === sel.toUpperCase();
     const m = sel.match(/^(\.[\w-]+)?(\[([\w-]+)(="([^"]*)")?\])?$/);
     if ( !m ) throw new Error(`Unsupported selector ${sel}`);
     if ( m[1] && !this.classList.has(m[1].slice(1)) ) return false;
@@ -518,6 +521,11 @@ class NumberField extends DataField {
   }
 }
 
+class BooleanField extends DataField {
+  clean(value) { return !!value; }
+  validate() {}
+}
+
 class StringField extends DataField {
   clean(value) { return String(value); }
   validate(value) {
@@ -560,7 +568,7 @@ export function installGlobals() {
   globalThis.clearTimeout = clock.clearTimeout;
   globalThis.CONST = {PLAYLIST_MODES: MODES};
   globalThis.foundry = {utils: {getProperty, hasProperty, setProperty, expandObject}, applications: {fields},
-    data: {fields: {DataField, NumberField, StringField}}};
+    data: {fields: {DataField, NumberField, StringField, BooleanField}}};
   globalThis.Hooks = Hooks;
   globalThis.ui = {playlists: null};
   globalThis.document = {createElement: tag => new El(tag)};

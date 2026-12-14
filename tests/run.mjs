@@ -346,7 +346,7 @@ test("a playlist update that changes mode and a frequency together still redraws
 /* ---------------------------------------- */
 
 test("settings: Default Frequency and six gap sliders, world-scoped on Configure Settings", () => {
-  const ours = [...game.settings.settings.values()].filter(s => s.namespace === MODULE_ID);
+  const ours = [...game.settings.settings.values()].filter(s => (s.namespace === MODULE_ID) && (s.scope === "world"));
   assert.deepEqual(ours.map(s => s.key), ["defaultFrequency", "oftenMin", "oftenMax", "sometimesMin", "sometimesMax",
     "seldomMin", "seldomMax"], "registered in display order");
   for ( const setting of ours ) {
@@ -808,6 +808,77 @@ test("sound window: Once / Repeat / Randomize radios replace Repeat in every pla
     assert.equal(other.form.children.length, 4, `mode ${mode}`);
     assert.equal(other.form.querySelector(`[name="flags.${MODULE_ID}.frequency"]`).value, "often", "keeps its frequency");
   }
+});
+
+/* ---------------------------------------- */
+/*  Currently Playing toggle                */
+/* ---------------------------------------- */
+
+test("the Currently Playing toggle collapses the list and remembers it per client", async () => {
+  world();
+  const dir = new CONFIG.ui.playlists();
+  const part = new El("section", {dataset: {applicationPart: "playing"}});
+  dir.element = new El("div", {children: [part]});
+  const row = () => new El("li", {classes: ["sound"], dataset: {soundId: "none"}});
+
+  const saved = game.settings.settings.get(`${MODULE_ID}.playingCollapsed`);
+  assert.equal(saved.scope, "client", "each client keeps its own choice");
+  assert.equal(saved.config, false, "not listed on Configure Settings");
+
+  const isCollapsed = () => game.settings.get(MODULE_ID, "playingCollapsed");
+
+  // Nothing playing: no bar, nothing folded
+  dir._replaceHTML();
+  assert.equal(part.querySelector(".vpr-playing-toggle"), null);
+
+  // Sounds playing: a bar leads the part, open by default
+  part.append(row(), row());
+  dir._replaceHTML();
+  const bar = part.querySelector(".vpr-playing-toggle");
+  assert.ok(bar && (part.children[0] === bar), "bar comes first");
+  assert.equal(part.classList.has("vpr-playing-collapsed"), false);
+  assert.match(bar.innerHTML, /\(2\)/);
+
+  // Click: collapsed and saved; a re-render keeps it collapsed and keeps one bar
+  await CONFIG.ui.playlists.DEFAULT_OPTIONS.actions.togglePlaying.call(dir);
+  assert.equal(part.classList.has("vpr-playing-collapsed"), true);
+  assert.equal(game.settings.get(MODULE_ID, "playingCollapsed"), true);
+  part.append(row());
+  dir._replaceHTML();
+  assert.equal(part.querySelectorAll(".vpr-playing-toggle").length, 1);
+  assert.equal(part.classList.has("vpr-playing-collapsed"), true);
+  assert.match(bar.innerHTML, /\(3\)/);
+
+  // With core's title row (a header holding the pin button), it becomes the toggle and the pin is hidden by CSS
+  const pin = new El("button", {attrs: {"data-action": "pinCurrentlyPlaying"}, dataset: {action: "pinCurrentlyPlaying"}});
+  const head = new El("header", {children: [new El("h3"), pin]});
+  part.children.shift();      // drop the fallback bar
+  part.prepend(head);
+  dir._replaceHTML();
+  assert.equal(part.querySelector(".vpr-playing-toggle"), null, "no fallback bar when the title row is found");
+  assert.equal(head.dataset.action, "togglePlaying");
+  assert.ok(head.classList.has("vpr-keep") && head.classList.has("vpr-playing-head"));
+  assert.equal(head.children[0].classList.has("vpr-playing-arrow"), true, "arrow leads the title row");
+  assert.match(head.querySelector(".vpr-playing-count").textContent, /\(3\)/);
+  assert.equal(head.attrs["aria-expanded"], "false");
+
+  // Keyboard: Enter and Space on the title toggle it too, other keys don't, and re-rendering adds no second handler
+  dir._replaceHTML();
+  assert.equal(head.listeners.keydown.length, 1);
+  head.dispatch("keydown", {key: "a"});
+  assert.equal(isCollapsed(), true);
+  head.dispatch("keydown", {key: "Enter"});
+  await Promise.resolve();
+  assert.equal(isCollapsed(), false);
+  head.dispatch("keydown", {key: " "});
+  await Promise.resolve();
+  assert.equal(isCollapsed(), true);
+
+  // Click again: open
+  await CONFIG.ui.playlists.DEFAULT_OPTIONS.actions.togglePlaying.call(dir);
+  assert.equal(part.classList.has("vpr-playing-collapsed"), false);
+  dir._replaceHTML();
+  assert.equal(head.attrs["aria-expanded"], "true");
 });
 
 /* ---------------------------------------- */

@@ -1,4 +1,5 @@
 import {MODULE_ID, isRandomized, isWaiting} from "./config.mjs";
+import {decoratePlaying, onTogglePlaying} from "./playing.mjs";
 
 const REPEAT_ICON = "fa-arrows-rotate";
 const DICE_ICON = "fa-dice";
@@ -18,7 +19,8 @@ export const RandomizerDirectory = Base => class RandomizerDirectory extends Bas
   /** Merged with the parent's actions by ApplicationV2#_initializeApplicationOptions. */
   static DEFAULT_OPTIONS = {
     actions: {
-      soundRandomize: onSoundRandomize
+      soundRandomize: onSoundRandomize,
+      togglePlaying: onTogglePlaying
     }
   };
 
@@ -30,6 +32,7 @@ export const RandomizerDirectory = Base => class RandomizerDirectory extends Bas
   _replaceHTML(result, content, options) {
     super._replaceHTML(result, content, options);
     decorateSounds(this.element);
+    decoratePlaying(this.element);
     this.updateTimestamps();
   }
 

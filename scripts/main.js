@@ -6,6 +6,7 @@
 import {RandomizerDirectory} from "./directory.mjs";
 import {onPreCreatePlaylistSound, onPreUpdatePlaylist, onPreUpdatePlaylistSound} from "./guards.mjs";
 import {flagPath, frequencyOf, hasFrequency} from "./config.mjs";
+import {registerPlayingSetting} from "./playing.mjs";
 import {RandomizerPlaylist} from "./playlist.mjs";
 import {Scheduler} from "./scheduler.mjs";
 import {registerSettings} from "./settings.mjs";
@@ -22,6 +23,7 @@ Hooks.once("init", () => {
     // A changed default only reaches sounds with no frequency of their own (randomized before v0.2.0).
     onDefaultChange: () => scheduler.redraw(sound => !hasFrequency(sound))
   });
+  registerPlayingSetting();
   // init runs before world documents and sidebar apps are created (Game#setupGame), so these take effect everywhere.
   CONFIG.Playlist.documentClass = RandomizerPlaylist(CONFIG.Playlist.documentClass);
   CONFIG.PlaylistSound.documentClass = RandomizerSound(CONFIG.PlaylistSound.documentClass);
