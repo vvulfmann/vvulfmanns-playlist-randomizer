@@ -14,3 +14,19 @@
   width: auto;
   flex-wrap: nowrap;
 }
+
+/* The bar that folds Currently Playing away (see playing.mjs). Folded, only the bar is left in that part. */
+.vpr-playing-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  width: 100%;
+  margin: 0;
+  padding: 2px 6px;
+  text-align: left;
+  line-height: 1.6;
+}
+
+.vpr-playing-collapsed > :not(.vpr-playing-toggle) {
+  display: none !important;
+}

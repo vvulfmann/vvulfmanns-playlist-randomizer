@@ -3,6 +3,15 @@
 All notable changes to VVulfmann's Playlist Randomizer. Each release's notes on GitHub (and on the Foundry
 package listing) come from its section here.
 
+## 0.2.5
+
+### Added
+
+- **Fold away the Currently Playing list.** With a long playlist of background sounds, the Currently Playing list
+  could grow tall enough to push the playlists and their controls off screen. It now has a bar you can click to
+  collapse or expand it, showing how many sounds are playing. Each player's choice is remembered on their own
+  computer, across reloads.
+
 ## 0.2.4
 
 ### Fixed

@@ -429,6 +429,8 @@ export class El {
   get name() { return this.attrs.name; }
   get textContent() { return this.text ?? ""; }
   set textContent(value) { this.text = String(value); }
+  prepend(e) { e.parent = this; this.children.unshift(e); }
+  remove() { const i = this.parent?.children.indexOf(this) ?? -1; if ( i >= 0 ) this.parent.children.splice(i, 1); this.parent = null; }
   append(...els) {
     for ( const e of els ) {
       if ( typeof e === "string" ) { this.text = (this.text ?? "") + e; continue; }
@@ -518,6 +520,11 @@ class NumberField extends DataField {
   }
 }
 
+class BooleanField extends DataField {
+  clean(value) { return !!value; }
+  validate() {}
+}
+
 class StringField extends DataField {
   clean(value) { return String(value); }
   validate(value) {
@@ -560,7 +567,7 @@ export function installGlobals() {
   globalThis.clearTimeout = clock.clearTimeout;
   globalThis.CONST = {PLAYLIST_MODES: MODES};
   globalThis.foundry = {utils: {getProperty, hasProperty, setProperty, expandObject}, applications: {fields},
-    data: {fields: {DataField, NumberField, StringField}}};
+    data: {fields: {DataField, NumberField, StringField, BooleanField}}};
   globalThis.Hooks = Hooks;
   globalThis.ui = {playlists: null};
   globalThis.document = {createElement: tag => new El(tag)};
