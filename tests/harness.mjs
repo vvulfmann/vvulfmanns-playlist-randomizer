@@ -434,6 +434,7 @@ export class El {
   append(...els) {
     for ( const e of els ) {
       if ( typeof e === "string" ) { this.text = (this.text ?? "") + e; continue; }
+      e.parent?.children.splice(e.parent.children.indexOf(e), 1);   // like the DOM, appending moves a node
       e.parent = this;
       this.children.push(e);
     }

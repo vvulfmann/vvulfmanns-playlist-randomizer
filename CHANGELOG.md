@@ -3,6 +3,17 @@
 All notable changes to VVulfmann's Playlist Randomizer. Each release's notes on GitHub (and on the Foundry
 package listing) come from its section here.
 
+## 0.2.7
+
+### Fixed
+
+- The Currently Playing arrow points the right way: down while the list is open and up while it's folded, the same as
+  User Volume Controls.
+
+### Changed
+
+- The Currently Playing list now slides open and shut with the same animation as User Volume Controls.
+
 ## 0.2.6
 
 ### Fixed
