@@ -3,6 +3,13 @@
 All notable changes to VVulfmann's Playlist Randomizer. Each release's notes on GitHub (and on the Foundry
 package listing) come from its section here.
 
+## 0.2.6
+
+### Fixed
+
+- The arrow on the Currently Playing title now matches the one on the User Volume Controls title. It uses the same
+  icon and points up when the list is open, instead of down.
+
 ## 0.2.5
 
 ### Added

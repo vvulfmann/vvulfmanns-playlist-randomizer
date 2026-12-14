@@ -24,17 +24,26 @@ export const isPlayingCollapsed = () => !!game.settings.get(MODULE_ID, COLLAPSED
 
 const PIN = '[data-action="pinCurrentlyPlaying"]';
 
+const FLIP = {up: "down", down: "up", left: "right", right: "left"};
+const DIRECTION = /\bfa-(?:caret|chevron|angle|arrow)-(up|down|left|right)\b/;
+
 /**
- * The arrow icon classes core's volume controls use for a folded/open section, so ours match. Falls back to carets.
+ * The arrow icon classes for our toggle, read from core's own volume controls toggle so the two match: the same
+ * icon, in the direction it points when that section is in the same state (open or folded). The volume controls
+ * only show one state at a time, so for the other state the arrow points the opposite way.
  * @param {HTMLElement} element
- * @param {boolean} collapsed
+ * @param {boolean} collapsed   Whether our list is folded
  * @returns {string}
  */
 function arrowClasses(element, collapsed) {
   const toggle = element.querySelector('[data-action="volumeExpand"]');
-  const icons = toggle ? [toggle, ...toggle.querySelectorAll("i")] : [];
-  const family = icons.flatMap(el => [...el.classList]).join(" ").match(/fa-(caret|chevron|angle)-(?:up|down|left|right)/)?.[1] ?? "caret";
-  return `fa-solid fa-${family}-${collapsed ? "right" : "down"}`;
+  const icon = toggle && [toggle, ...toggle.querySelectorAll("i")].find(el => DIRECTION.test([...el.classList].join(" ")));
+  if ( !icon ) return `fa-solid fa-chevron-${collapsed ? "down" : "up"}`;
+  // Core's arrow also carries "expand", which its own stylesheet may turn with the section's state; ours is set by hand.
+  const classes = [...icon.classList].filter(c => !["expand", "vpr-playing-arrow"].includes(c)).join(" ");
+  const volumeCollapsed = ui.playlists?._volumeExpanded === false;
+  if ( volumeCollapsed === collapsed ) return classes;
+  return classes.replace(DIRECTION, (match, dir) => match.replace(dir, FLIP[dir]));
 }
 
 /**
