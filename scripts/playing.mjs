@@ -39,7 +39,8 @@ function arrowClasses(element, collapsed) {
   const toggle = element.querySelector('[data-action="volumeExpand"]');
   const icon = toggle && [toggle, ...toggle.querySelectorAll("i")].find(el => DIRECTION.test([...el.classList].join(" ")));
   if ( !icon ) return `fa-solid fa-chevron-${collapsed ? "down" : "up"}`;
-  const classes = [...icon.classList].join(" ").replace(/\bvpr-playing-arrow\b/, "").trim();
+  // Core's arrow also carries "expand", which its own stylesheet may turn with the section's state; ours is set by hand.
+  const classes = [...icon.classList].filter(c => !["expand", "vpr-playing-arrow"].includes(c)).join(" ");
   const volumeCollapsed = ui.playlists?._volumeExpanded === false;
   if ( volumeCollapsed === collapsed ) return classes;
   return classes.replace(DIRECTION, (match, dir) => match.replace(dir, FLIP[dir]));

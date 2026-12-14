@@ -875,14 +875,15 @@ test("the Currently Playing toggle collapses the list and remembers it per clien
   assert.equal(isCollapsed(), true);
 
   // The arrow copies core's volume controls toggle: same icon, pointing the way it does in the same state
-  const icon = new El("i", {classes: ["fa-solid", "fa-chevron-up"]});
+  const icon = new El("i", {classes: ["expand", "fa-solid", "fa-angle-up"]});   // as in core 13.351's controls.hbs
   dir.element.append(new El("button", {dataset: {action: "volumeExpand"}, children: [icon]}));
   ui.playlists = {_volumeExpanded: true};
   dir._replaceHTML();           // our list is collapsed, the volume controls open: opposite directions
   const arrow = head.children[0];
-  assert.match(arrow.className, /fa-chevron-down/);
+  assert.match(arrow.className, /fa-angle-down/);
+  assert.doesNotMatch(arrow.className, /\bexpand\b/, "core's own state-turning class is left off");
   await CONFIG.ui.playlists.DEFAULT_OPTIONS.actions.togglePlaying.call(dir);   // now open, like the volume controls
-  assert.match(arrow.className, /fa-chevron-up/);
+  assert.match(arrow.className, /fa-angle-up/);
   assert.doesNotMatch(arrow.className, /down/);
   await CONFIG.ui.playlists.DEFAULT_OPTIONS.actions.togglePlaying.call(dir);   // collapsed again
   ui.playlists = null;
