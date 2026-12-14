@@ -878,7 +878,7 @@ test("the Currently Playing toggle collapses the list and remembers it per clien
   const arrow = head.children[0];
   assert.match(arrow.className, /fa-angle-up/);
   assert.doesNotMatch(arrow.className, /down|\bexpand\b/);
-  assert.equal(part.classList.has("vpr-playing-grid"), false, "extra rows: no slide, plain hide");
+  assert.equal(part.classList.has("vpr-playing-slides"), false, "extra rows: no slide, plain hide");
 
   // Click again: open
   await CONFIG.ui.playlists.DEFAULT_OPTIONS.actions.togglePlaying.call(dir);
@@ -892,14 +892,22 @@ test("the Currently Playing list slides shut when the part is just the title row
   const dir = new CONFIG.ui.playlists();
   const pin = new El("button", {dataset: {action: "pinCurrentlyPlaying"}});
   const head = new El("header", {children: [new El("strong"), pin]});
-  const list = new El("ol", {children: [new El("li", {classes: ["sound"], dataset: {soundId: "none"}})]});
+  const list = new El("ol", {classes: ["playlist-sounds"], children: [new El("li", {classes: ["sound"], dataset: {soundId: "none"}})]});
   const part = new El("div", {dataset: {applicationPart: "playing"}, children: [head, list]});
   dir.element = new El("div", {children: [part]});
   dir._replaceHTML();
-  assert.equal(part.classList.has("vpr-playing-grid"), true);
+  assert.equal(part.classList.has("vpr-playing-slides"), true);
+  assert.equal(part.children.length, 2, "title row and one wrapper, nothing else");
+  const [, expandable] = part.children;
+  assert.ok(expandable.classList.has("vpr-expandable"));
+  assert.ok(expandable.children[0].classList.has("vpr-wrapper"));
+  assert.equal(expandable.children[0].children[0], list, "the list sits inside the wrapper");
+  dir._replaceHTML();
+  assert.equal(part.children.length, 2, "wrapped once, however often it renders");
+  assert.equal(part.querySelectorAll(".vpr-expandable").length, 1);
   part.append(new El("div"));
   dir._replaceHTML();
-  assert.equal(part.classList.has("vpr-playing-grid"), false);
+  assert.equal(part.classList.has("vpr-playing-slides"), false);
 });
 
 /* ---------------------------------------- */

@@ -36,28 +36,24 @@
 }
 
 /* Folded: when the part is just the title row and the list, the list slides shut like core's expandable sections
-   (a grid row from 1fr to 0fr, 250 ms). Otherwise, whatever follows the title row is hidden outright. */
-.vpr-playing-grid {
+   (a grid row from 1fr to 0fr, 250 ms, inside a clipping wrapper). Otherwise, whatever follows the title row is
+   hidden outright. */
+.vpr-expandable {
   display: grid;
-  grid-template-rows: auto 1fr;
+  grid-template-rows: 1fr;
   transition: grid-template-rows 250ms ease;
 }
 
-.vpr-playing-grid > :last-child {
+.vpr-expandable > .vpr-wrapper {
   min-height: 0;
   overflow: hidden;
-  transition: padding 250ms ease;
 }
 
-.vpr-playing-grid.vpr-playing-collapsed {
-  grid-template-rows: auto 0fr;
+.vpr-playing-collapsed > .vpr-expandable {
+  grid-template-rows: 0fr;
 }
 
-.vpr-playing-grid.vpr-playing-collapsed > :last-child {
-  padding-block: 0 !important;
-}
-
-.vpr-playing-collapsed:not(.vpr-playing-grid) .vpr-keep ~ * {
+.vpr-playing-collapsed:not(.vpr-playing-slides) .vpr-keep ~ * {
   display: none !important;
 }
 

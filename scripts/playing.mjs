@@ -76,6 +76,27 @@ function decorateHeader(element, part, collapsed, count) {
 }
 
 /**
+ * Put the list in the same two wrappers core's volume controls use (an "expandable" grid around a clipping
+ * "wrapper") so it can slide shut the same way: the grid's one row goes between 1fr and 0fr (see randomizer.css).
+ * Done only when the part is just the title row and the list, so nothing else gets caught in the slide.
+ * @returns {boolean}   Whether the list now slides
+ */
+function wrapList(part, head) {
+  let [first, second, ...rest] = [...part.children];
+  if ( (first !== head) || !second || rest.length ) return false;
+  if ( second.classList.contains("vpr-expandable") ) return true;
+  if ( !second.classList.contains("playlist-sounds") ) return false;
+  const expandable = document.createElement("div");
+  expandable.classList.add("vpr-expandable");
+  const wrapper = document.createElement("div");
+  wrapper.classList.add("vpr-wrapper");
+  second.after(expandable);
+  expandable.append(wrapper);
+  wrapper.append(second);
+  return true;
+}
+
+/**
  * Add the toggle to the Currently Playing part and apply the saved state. Safe to repeat.
  * With nothing playing there is nothing to fold, so the part is left alone.
  * @param {HTMLElement} element   The directory's element
@@ -89,9 +110,7 @@ export function decoratePlaying(element) {
   if ( !count ) return;
   const head = decorateHeader(element, part, collapsed, count);
   if ( head ) {
-    // Core's own layout for this part is the title row and the list, nothing else: then the list can slide shut.
-    const [first, second, ...rest] = part.children;
-    part.classList.toggle("vpr-playing-grid", (first === head) && !!second && !rest.length);
+    part.classList.toggle("vpr-playing-slides", wrapList(part, head));
     return;
   }
 
