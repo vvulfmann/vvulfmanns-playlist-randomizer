@@ -874,25 +874,32 @@ test("the Currently Playing toggle collapses the list and remembers it per clien
   await Promise.resolve();
   assert.equal(isCollapsed(), true);
 
-  // The arrow copies core's volume controls toggle: same icon, pointing the way it does in the same state
-  const icon = new El("i", {classes: ["expand", "fa-solid", "fa-angle-up"]});   // as in core 13.351's controls.hbs
-  dir.element.append(new El("button", {dataset: {action: "volumeExpand"}, children: [icon]}));
-  ui.playlists = {_volumeExpanded: true};
-  dir._replaceHTML();           // our list is collapsed, the volume controls open: opposite directions
+  // The arrow is core's up-arrow in either state (the stylesheet turns it), and more than the title and list is hidden outright
   const arrow = head.children[0];
-  assert.match(arrow.className, /fa-angle-down/);
-  assert.doesNotMatch(arrow.className, /\bexpand\b/, "core's own state-turning class is left off");
-  await CONFIG.ui.playlists.DEFAULT_OPTIONS.actions.togglePlaying.call(dir);   // now open, like the volume controls
   assert.match(arrow.className, /fa-angle-up/);
-  assert.doesNotMatch(arrow.className, /down/);
-  await CONFIG.ui.playlists.DEFAULT_OPTIONS.actions.togglePlaying.call(dir);   // collapsed again
-  ui.playlists = null;
+  assert.doesNotMatch(arrow.className, /down|\bexpand\b/);
+  assert.equal(part.classList.has("vpr-playing-grid"), false, "extra rows: no slide, plain hide");
 
   // Click again: open
   await CONFIG.ui.playlists.DEFAULT_OPTIONS.actions.togglePlaying.call(dir);
   assert.equal(part.classList.has("vpr-playing-collapsed"), false);
   dir._replaceHTML();
   assert.equal(head.attrs["aria-expanded"], "true");
+});
+
+test("the Currently Playing list slides shut when the part is just the title row and the list", () => {
+  world();
+  const dir = new CONFIG.ui.playlists();
+  const pin = new El("button", {dataset: {action: "pinCurrentlyPlaying"}});
+  const head = new El("header", {children: [new El("strong"), pin]});
+  const list = new El("ol", {children: [new El("li", {classes: ["sound"], dataset: {soundId: "none"}})]});
+  const part = new El("div", {dataset: {applicationPart: "playing"}, children: [head, list]});
+  dir.element = new El("div", {children: [part]});
+  dir._replaceHTML();
+  assert.equal(part.classList.has("vpr-playing-grid"), true);
+  part.append(new El("div"));
+  dir._replaceHTML();
+  assert.equal(part.classList.has("vpr-playing-grid"), false);
 });
 
 /* ---------------------------------------- */

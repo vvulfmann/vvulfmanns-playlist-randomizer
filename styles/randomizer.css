@@ -15,20 +15,49 @@
   flex-wrap: nowrap;
 }
 
-/* Folding Currently Playing (see playing.mjs): the title row is the toggle, arrow on the left like the volume controls. */
+/* Folding Currently Playing (see playing.mjs): the title row is the toggle, laid out like the volume controls' title.
+   Core's header already has the gap, so the arrow needs no margin. */
 .vpr-playing-head {
   cursor: pointer;
-}
-
-.vpr-playing-head .vpr-playing-arrow {
-  margin-right: 0.4em;
 }
 
 .vpr-playing-head [data-action="pinCurrentlyPlaying"] {
   display: none;
 }
 
-.vpr-playing-collapsed .vpr-keep ~ * {
+/* Core's section arrow: an up-arrow turned half way round while the section is open, with the same 250 ms ease. */
+.vpr-playing-arrow {
+  transition: all 250ms ease;
+}
+
+:not(.vpr-playing-collapsed) > .vpr-keep .vpr-playing-arrow,
+:not(.vpr-playing-collapsed) > .vpr-playing-toggle .vpr-playing-arrow {
+  transform: rotate(180deg);
+}
+
+/* Folded: when the part is just the title row and the list, the list slides shut like core's expandable sections
+   (a grid row from 1fr to 0fr, 250 ms). Otherwise, whatever follows the title row is hidden outright. */
+.vpr-playing-grid {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  transition: grid-template-rows 250ms ease;
+}
+
+.vpr-playing-grid > :last-child {
+  min-height: 0;
+  overflow: hidden;
+  transition: padding 250ms ease;
+}
+
+.vpr-playing-grid.vpr-playing-collapsed {
+  grid-template-rows: auto 0fr;
+}
+
+.vpr-playing-grid.vpr-playing-collapsed > :last-child {
+  padding-block: 0 !important;
+}
+
+.vpr-playing-collapsed:not(.vpr-playing-grid) .vpr-keep ~ * {
   display: none !important;
 }
 
@@ -36,10 +65,14 @@
 .vpr-playing-toggle {
   display: flex;
   align-items: center;
-  gap: 0.4em;
+  gap: 5px;
   width: 100%;
   margin: 0;
   padding: 2px 6px;
   text-align: left;
   line-height: 1.6;
+}
+
+.vpr-playing-collapsed > .vpr-playing-toggle ~ * {
+  display: none !important;
 }
