@@ -41,7 +41,7 @@ A few things to know:
 ## Settings
 
 Go to **Configure Settings → VVulfmann's Playlist Randomizer** to change the wait times for each
-Frequency, or the Frequency new sounds start with.
+Frequency (anywhere from 1 second to 10 minutes), or the Frequency new sounds start with.
 
 ## License
 
