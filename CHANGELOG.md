@@ -3,6 +3,13 @@
 All notable changes to VVulfmann's Playlist Randomizer. Each release's notes on GitHub (and on the Foundry
 package listing) come from its section here.
 
+## 0.2.8
+
+### Changed
+
+- **Longer gaps.** Each Frequency's Shortest Gap and Longest Gap settings now go up to 10 minutes (600 seconds),
+  instead of 3 minutes. The defaults are unchanged.
+
 ## 0.2.7
 
 ### Fixed
