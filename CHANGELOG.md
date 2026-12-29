@@ -3,6 +3,12 @@
 All notable changes to VVulfmann's Playlist Randomizer. Each release's notes on GitHub (and on the Foundry
 package listing) come from its section here.
 
+## 0.2.8
+
+### Changed
+
+- Marked as verified for Foundry VTT v14.371.
+
 ## 0.2.7
 
 ### Fixed
