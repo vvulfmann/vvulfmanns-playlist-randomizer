@@ -40,8 +40,8 @@
           "max": "Seldom: Longest Gap"
         },
         "Hint": {
-          "min": "Seconds of silence, at least, between plays at this Frequency (1 to 180).",
-          "max": "Seconds of silence, at most, between plays at this Frequency (1 to 180)."
+          "min": "Seconds of silence, at least, between plays at this Frequency (1 to 600, which is 10 minutes).",
+          "max": "Seconds of silence, at most, between plays at this Frequency (1 to 600, which is 10 minutes)."
         }
       }
     }
